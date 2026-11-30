@@ -1,4 +1,4 @@
-// api/server.js (ESM) — Auto LN ping/post + optional static serve
+// api/server.js (ESM) — Auto LN + SSDI CPA CS New ping/post + optional static serve
 import express from "express";
 import axios from "axios";
 import cors from "cors";
@@ -239,6 +239,195 @@ app.post("/api/post23", async (req, res) => {
     return res.status(upstream.status).json(upstream.data);
   } catch (err) {
     console.error("Post23 upstream error:", err.message || err);
+    if (axios.isCancel(err)) {
+      return res.status(504).json({ success: false, status: "timeout", errors: ["Upstream request timed out"] });
+    }
+    if (err.response) {
+      let errors;
+      if (typeof err.response.data?.errors === "object" && !Array.isArray(err.response.data?.errors)) {
+        errors = Object.entries(err.response.data.errors).map(([key, messages]) =>
+          Array.isArray(messages) ? `${key}: ${messages.join(", ")}` : `${key}: ${messages}`
+        );
+      } else {
+        errors = err.response.data?.errors || [`Upstream status ${err.response.status}`];
+      }
+      return res.status(err.response.status || 502).json({ success: false, status: "upstream_error", errors });
+    }
+    return res.status(500).json({ success: false, status: "error", errors: ["Server error: " + (err.message || "unknown")] });
+  }
+});
+
+// ------------ SSDI CPA CS New (GrowxSsdiCpaCsNewForm) ping and post endpoints -------------
+const TRACKDRIVE_NUMBER_24 = "+18444345333";
+const TRAFFIC_SOURCE_ID_24 = "1000";
+
+// GET /api/ping24 — proxies check_for_available_buyers ping (SSDI CPA CS New)
+app.get("/api/ping24", async (req, res) => {
+  try {
+    if (!TRACKDRIVE_NUMBER_24 || !TRAFFIC_SOURCE_ID_24) {
+      console.error("Missing TRACKDRIVE_NUMBER_24 or TRAFFIC_SOURCE_ID_24");
+      return res.status(500).json({
+        success: false,
+        status: "error",
+        errors: ["Server misconfiguration"],
+      });
+    }
+
+    const {
+      caller_id,
+      first_name,
+      last_name,
+      email,
+      address,
+      address2,
+      city,
+      state,
+      zip,
+      dob,
+      trusted_form_cert_url,
+    } = req.query;
+
+    if (!caller_id || !/^\+1\d{10}$/.test(String(caller_id))) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid or missing caller_id. Expected +1XXXXXXXXXX"],
+      });
+    }
+
+    let apiUrl =
+      "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/ping/check_for_available_buyers" +
+      `?trackdrive_number=${encodeURIComponent(TRACKDRIVE_NUMBER_24)}` +
+      `&traffic_source_id=${encodeURIComponent(TRAFFIC_SOURCE_ID_24)}` +
+      `&caller_id=${encodeURIComponent(caller_id)}`;
+
+    if (first_name) apiUrl += `&first_name=${encodeURIComponent(first_name)}`;
+    if (last_name) apiUrl += `&last_name=${encodeURIComponent(last_name)}`;
+    if (email) apiUrl += `&email=${encodeURIComponent(email)}`;
+    if (address) apiUrl += `&address=${encodeURIComponent(address)}`;
+    if (address2) apiUrl += `&address2=${encodeURIComponent(address2)}`;
+    if (city) apiUrl += `&city=${encodeURIComponent(city)}`;
+    if (state) apiUrl += `&state=${encodeURIComponent(state)}`;
+    if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
+    if (dob) apiUrl += `&dob=${encodeURIComponent(dob)}`;
+    if (trusted_form_cert_url) {
+      apiUrl += `&trusted_form_cert_url=${encodeURIComponent(trusted_form_cert_url)}`;
+    }
+
+    console.log("Ping24 upstream URL:", apiUrl);
+    const upstream = await axiosWithTimeout(apiUrl, { method: "GET" }, 8000);
+    return res.status(upstream.status).json(upstream.data);
+  } catch (err) {
+    console.error("Ping24 upstream error:", err.message || err);
+
+    if (axios.isCancel(err)) {
+      return res.status(504).json({
+        success: false,
+        status: "timeout",
+        errors: ["Upstream request timed out"],
+      });
+    }
+
+    if (err.response) {
+      let errors;
+      if (typeof err.response.data?.errors === "object" && !Array.isArray(err.response.data?.errors)) {
+        errors = Object.entries(err.response.data.errors).map(([key, messages]) =>
+          Array.isArray(messages) ? `${key}: ${messages.join(", ")}` : `${key}: ${messages}`
+        );
+      } else {
+        errors = err.response.data?.errors || [`Upstream status ${err.response.status}`];
+      }
+      return res.status(err.response.status || 502).json({
+        success: false,
+        status: "upstream_error",
+        errors,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      status: "error",
+      errors: ["Server error: " + (err.message || "unknown")],
+    });
+  }
+});
+
+// POST /api/post24 — proxies check_for_available_buyers post (SSDI CPA CS New)
+app.post("/api/post24", async (req, res) => {
+  if (!TRACKDRIVE_NUMBER_24 || !TRAFFIC_SOURCE_ID_24) {
+    console.error("Missing TRACKDRIVE_NUMBER_24 or TRAFFIC_SOURCE_ID_24");
+    return res.status(500).json({ success: false, status: "error", errors: ["Server misconfiguration"] });
+  }
+
+  try {
+    const body = req.body || {};
+
+    const required = ["ping_id", "caller_id", "first_name", "last_name", "email", "address", "city", "state", "zip", "dob"];
+    const missing = required.filter(
+      (k) => body[k] === undefined || body[k] === null || String(body[k]).trim() === ""
+    );
+    if (missing.length) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Missing required fields: " + missing.join(", ")],
+      });
+    }
+
+    const callerId = String(body.caller_id).trim();
+    if (!/^\+1\d{10}$/.test(callerId)) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid caller_id. Expected +1XXXXXXXXXX"],
+      });
+    }
+
+    const zip = String(body.zip).trim();
+    if (!/^\d{5}$/.test(zip)) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid zip. Expected 5-digit US ZIP code"],
+      });
+    }
+
+    const payload = {
+      ping_id: String(body.ping_id).trim(),
+      caller_id: callerId,
+      first_name: String(body.first_name).trim(),
+      last_name: String(body.last_name).trim(),
+      email: String(body.email).trim(),
+      address: String(body.address).trim(),
+      city: String(body.city).trim(),
+      state: String(body.state).trim(),
+      zip,
+      dob: String(body.dob).trim(),
+      trackdrive_number: TRACKDRIVE_NUMBER_24,
+      traffic_source_id: TRAFFIC_SOURCE_ID_24,
+    };
+
+    if (body.address2 && String(body.address2).trim()) {
+      payload.address2 = String(body.address2).trim();
+    }
+
+    if (body.trusted_form_cert_url) {
+      payload.trusted_form_cert_url = String(body.trusted_form_cert_url).trim();
+    }
+
+    const apiUrl =
+      "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/post/check_for_available_buyers";
+
+    console.log("Post24 upstream URL:", apiUrl);
+    const upstream = await axiosWithTimeout(
+      apiUrl,
+      { method: "POST", headers: { "Content-Type": "application/json" }, data: JSON.stringify(payload) },
+      10000
+    );
+
+    return res.status(upstream.status).json(upstream.data);
+  } catch (err) {
+    console.error("Post24 upstream error:", err.message || err);
     if (axios.isCancel(err)) {
       return res.status(504).json({ success: false, status: "timeout", errors: ["Upstream request timed out"] });
     }
