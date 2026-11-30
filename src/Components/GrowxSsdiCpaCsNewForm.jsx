@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 
 const TRACKDRIVE_NUMBER = "+18444345333";
 const TRAFFIC_SOURCE_ID = "1000";
-const TRUSTED_FORM_CERT_URL =
-  "https://cert.trustedform.com/584ed983c1f6f7bd6e711764d06afbd3aa2617ea";
 
 const US_STATES = [
   { value: "AL", label: "Alabama" },
@@ -70,6 +68,7 @@ const INITIAL_FORM = {
   state: "",
   zip: "",
   dob: "",
+  trusted_form_cert_url: "",
 };
 
 function extractPingId(data) {
@@ -144,6 +143,7 @@ export default function GrowxSsdiCpaCsNewForm() {
       state: formData.state.trim(),
       zip: formData.zip.trim(),
       dob: formData.dob.trim(),
+      trusted_form_cert_url: formData.trusted_form_cert_url.trim(),
     };
 
     if (!isValidPhone(payload.caller_id)) {
@@ -196,6 +196,11 @@ export default function GrowxSsdiCpaCsNewForm() {
       return;
     }
 
+    if (!payload.trusted_form_cert_url) {
+      setError("Trusted Form URL is required.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -211,7 +216,7 @@ export default function GrowxSsdiCpaCsNewForm() {
         state: payload.state,
         zip: payload.zip,
         dob: payload.dob,
-        trusted_form_cert_url: TRUSTED_FORM_CERT_URL,
+        trusted_form_cert_url: payload.trusted_form_cert_url,
       });
       if (payload.address2) pingParams.set("address2", payload.address2);
 
@@ -240,7 +245,7 @@ export default function GrowxSsdiCpaCsNewForm() {
         state: payload.state,
         zip: payload.zip,
         dob: payload.dob,
-        trusted_form_cert_url: TRUSTED_FORM_CERT_URL,
+        trusted_form_cert_url: payload.trusted_form_cert_url,
       };
       if (payload.address2) postBody.address2 = payload.address2;
 
@@ -465,6 +470,21 @@ export default function GrowxSsdiCpaCsNewForm() {
               value={formData.dob}
               onChange={handleChange}
               className={inputClass}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">
+              Trusted Form URL <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="trusted_form_cert_url"
+              value={formData.trusted_form_cert_url}
+              onChange={handleChange}
+              className={inputClass}
+              placeholder="https://cert.trustedform.com/..."
               required
             />
           </div>
