@@ -460,12 +460,11 @@ export default function GrowxSsdiCpaCsNewForm() {
               Date of Birth <span className="text-red-500">*</span>
             </label>
             <input
-              type="text"
+              type="date"
               name="dob"
               value={formData.dob}
               onChange={handleChange}
               className={inputClass}
-              placeholder="YYYY-MM-DD"
               required
             />
           </div>
