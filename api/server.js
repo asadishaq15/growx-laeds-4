@@ -260,6 +260,7 @@ app.post("/api/post23", async (req, res) => {
 // ------------ SSDI CPA CS New (GrowxSsdiCpaCsNewForm) ping and post endpoints -------------
 const TRACKDRIVE_NUMBER_24 = "+18444345333";
 const TRAFFIC_SOURCE_ID_24 = "1000";
+const CENTER_CODE_24 = "LISA136";
 
 // GET /api/ping24 — proxies check_for_available_buyers ping (SSDI CPA CS New)
 app.get("/api/ping24", async (req, res) => {
@@ -313,6 +314,7 @@ app.get("/api/ping24", async (req, res) => {
     if (trusted_form_cert_url) {
       apiUrl += `&trusted_form_cert_url=${encodeURIComponent(trusted_form_cert_url)}`;
     }
+    apiUrl += `&center_code=${encodeURIComponent(CENTER_CODE_24)}`;
 
     console.log("Ping24 upstream URL:", apiUrl);
     const upstream = await axiosWithTimeout(apiUrl, { method: "GET" }, 8000);
@@ -405,6 +407,7 @@ app.post("/api/post24", async (req, res) => {
       dob: String(body.dob).trim(),
       trackdrive_number: TRACKDRIVE_NUMBER_24,
       traffic_source_id: TRAFFIC_SOURCE_ID_24,
+      center_code: CENTER_CODE_24,
     };
 
     if (body.address2 && String(body.address2).trim()) {
