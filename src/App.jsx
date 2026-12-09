@@ -3,6 +3,7 @@ import './index.css';
 
 import GrowxAutoLnForm from './Components/GrowxAutoLnForm';
 import GrowxSsdiCpaCsNewForm from './Components/GrowxSsdiCpaCsNewForm';
+import GrowxSsdiCplPyRtbForm from './Components/GrowxSsdiCplPyRtbForm';
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
       <Routes>
         <Route path="/auto-ln" element={<GrowxAutoLnForm />} />
         <Route path="/ssdi-cpa-cs-new" element={<GrowxSsdiCpaCsNewForm />} />
+        <Route path="/ssdi-cpl-py-rtb" element={<GrowxSsdiCplPyRtbForm />} />
       </Routes>
     </Router>
   );
