@@ -74,6 +74,7 @@ const INITIAL_FORM = {
   zip: "",
   dob: "",
   gender: "",
+  trusted_form_cert_url: "",
 };
 
 const EMAIL_REGEX =
@@ -172,6 +173,11 @@ export default function GrowxSsdiCpaBreCallTransfersForm() {
         throw new Error("Please select a gender.");
       }
 
+      const trustedFormCertUrl = formData.trusted_form_cert_url.trim();
+      if (!trustedFormCertUrl) {
+        throw new Error("Trusted Form URL is required.");
+      }
+
       const params = new URLSearchParams({
         lead_token: LEAD_TOKEN,
         traffic_source_id: TRAFFIC_SOURCE_ID,
@@ -185,6 +191,7 @@ export default function GrowxSsdiCpaBreCallTransfersForm() {
         zip: formData.zip,
         dob,
         gender: formData.gender,
+        trusted_form_cert_url: trustedFormCertUrl,
       });
 
       const url = `${LEADS_URL}?${params.toString()}`;
@@ -403,6 +410,21 @@ export default function GrowxSsdiCpaBreCallTransfersForm() {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">
+              Trusted Form URL <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="trusted_form_cert_url"
+              value={formData.trusted_form_cert_url}
+              onChange={handleChange}
+              className={inputClass}
+              placeholder="https://cert.trustedform.com/..."
+              required
+            />
           </div>
 
           <div className="pt-2">
