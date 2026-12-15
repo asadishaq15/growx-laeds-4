@@ -222,7 +222,7 @@ export default function GrowxSsdiCpaBreCallTransfersForm() {
       <div className="w-full max-w-lg mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-100">
         <div className="bg-gradient-to-r from-blue-700 to-indigo-900 py-7 px-6 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            SSDI CPA BRE Call Transfers
+            SSDI CPA BRE
           </h2>
           <div className="h-1 w-16 bg-blue-300 mx-auto mt-3 rounded-full"></div>
         </div>
