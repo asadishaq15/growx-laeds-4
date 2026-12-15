@@ -13,7 +13,7 @@ function App() {
         <Route path="/auto-ln" element={<GrowxAutoLnForm />} />
         <Route path="/ssdi-cpa-cs-new" element={<GrowxSsdiCpaCsNewForm />} />
         <Route path="/ssdi-cpl-py-rtb" element={<GrowxSsdiCplPyRtbForm />} />
-        <Route path="/ssdi-cpa-bre-call-transfers" element={<GrowxSsdiCpaBreCallTransfersForm />} />
+        <Route path="/ssdi-cpa-bre" element={<GrowxSsdiCpaBreCallTransfersForm />} />
       </Routes>
     </Router>
   );
