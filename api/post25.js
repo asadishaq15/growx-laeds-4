@@ -4,10 +4,23 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
 
-    const required = ["ping_id", "caller_id", "first_name", "last_name", "email", "zip"];
-    const missing = required.filter(
-      (k) => body[k] === undefined || body[k] === null || String(body[k]).trim() === ""
-    );
+    const callerId = String(body.CallerId || body.caller_id || "").trim();
+    const inboundZip = String(body.InboundZipCode || body.zip || "").trim();
+    const firstName = String(body.first_name || "").trim();
+    const lastName = String(body.last_name || "").trim();
+    const email = String(body.email || "").trim();
+    const leadId = String(body.lead_id || "").trim();
+    const pingId = String(body.ping_id || "").trim();
+
+    const missing = [];
+    if (!pingId) missing.push("ping_id");
+    if (!callerId) missing.push("CallerId");
+    if (!firstName) missing.push("first_name");
+    if (!lastName) missing.push("last_name");
+    if (!email) missing.push("email");
+    if (!inboundZip) missing.push("InboundZipCode");
+    if (!leadId) missing.push("lead_id");
+
     if (missing.length) {
       return res.status(400).json({
         success: false,
@@ -16,31 +29,34 @@ export default async function handler(req, res) {
       });
     }
 
-    const callerId = String(body.caller_id).trim();
     if (!/^\+1\d{10}$/.test(callerId)) {
       return res.status(400).json({
         success: false,
         status: "error",
-        errors: ["Invalid caller_id. Expected +1XXXXXXXXXX"],
+        errors: ["Invalid CallerId. Expected +1XXXXXXXXXX"],
       });
     }
 
-    const zip = String(body.zip).trim();
-    if (!/^\d{5}$/.test(zip)) {
+    if (!/^\d{5}$/.test(inboundZip)) {
       return res.status(400).json({
         success: false,
         status: "error",
-        errors: ["Invalid zip. Expected 5-digit US ZIP code"],
+        errors: ["Invalid InboundZipCode. Expected 5-digit US ZIP code"],
       });
     }
 
     const payload = {
-      ping_id: String(body.ping_id).trim(),
+      ping_id: pingId,
+      // Buyer-required names
+      CallerId: callerId,
+      InboundZipCode: inboundZip,
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      lead_id: leadId,
+      // Trackdrive aliases so the webhook still resolves core fields
       caller_id: callerId,
-      first_name: String(body.first_name).trim(),
-      last_name: String(body.last_name).trim(),
-      email: String(body.email).trim(),
-      zip,
+      zip: inboundZip,
       trackdrive_number: body.trackdrive_number || process.env.TRACKDRIVE_NUMBER_25 || "+18444416101",
       traffic_source_id: body.traffic_source_id || process.env.TRAFFIC_SOURCE_ID_25 || "1000",
     };

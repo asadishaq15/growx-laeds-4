@@ -465,13 +465,25 @@ app.get("/api/ping25", async (req, res) => {
       });
     }
 
-    const { caller_id, first_name, last_name, email, zip } = req.query;
+    const {
+      caller_id,
+      CallerId,
+      zip,
+      InboundZipCode,
+      first_name,
+      last_name,
+      email,
+      lead_id,
+    } = req.query;
 
-    if (!caller_id || !/^\+1\d{10}$/.test(String(caller_id))) {
+    const resolvedCallerId = String(CallerId || caller_id || "").trim();
+    const resolvedZip = String(InboundZipCode || zip || "").trim();
+
+    if (!resolvedCallerId || !/^\+1\d{10}$/.test(resolvedCallerId)) {
       return res.status(400).json({
         success: false,
         status: "error",
-        errors: ["Invalid or missing caller_id. Expected +1XXXXXXXXXX"],
+        errors: ["Invalid or missing CallerId. Expected +1XXXXXXXXXX"],
       });
     }
 
@@ -479,12 +491,17 @@ app.get("/api/ping25", async (req, res) => {
       "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/ping/check_for_ssdi_buyers" +
       `?trackdrive_number=${encodeURIComponent(TRACKDRIVE_NUMBER_25)}` +
       `&traffic_source_id=${encodeURIComponent(TRAFFIC_SOURCE_ID_25)}` +
-      `&caller_id=${encodeURIComponent(caller_id)}`;
+      `&caller_id=${encodeURIComponent(resolvedCallerId)}` +
+      `&CallerId=${encodeURIComponent(resolvedCallerId)}`;
 
     if (first_name) apiUrl += `&first_name=${encodeURIComponent(first_name)}`;
     if (last_name) apiUrl += `&last_name=${encodeURIComponent(last_name)}`;
     if (email) apiUrl += `&email=${encodeURIComponent(email)}`;
-    if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
+    if (resolvedZip) {
+      apiUrl += `&zip=${encodeURIComponent(resolvedZip)}`;
+      apiUrl += `&InboundZipCode=${encodeURIComponent(resolvedZip)}`;
+    }
+    if (lead_id) apiUrl += `&lead_id=${encodeURIComponent(lead_id)}`;
 
     console.log("Ping25 upstream URL:", apiUrl);
     const upstream = await axiosWithTimeout(apiUrl, { method: "GET" }, 8000);
@@ -534,10 +551,23 @@ app.post("/api/post25", async (req, res) => {
   try {
     const body = req.body || {};
 
-    const required = ["ping_id", "caller_id", "first_name", "last_name", "email", "zip"];
-    const missing = required.filter(
-      (k) => body[k] === undefined || body[k] === null || String(body[k]).trim() === ""
-    );
+    const callerId = String(body.CallerId || body.caller_id || "").trim();
+    const inboundZip = String(body.InboundZipCode || body.zip || "").trim();
+    const firstName = String(body.first_name || "").trim();
+    const lastName = String(body.last_name || "").trim();
+    const email = String(body.email || "").trim();
+    const leadId = String(body.lead_id || "").trim();
+    const pingId = String(body.ping_id || "").trim();
+
+    const missing = [];
+    if (!pingId) missing.push("ping_id");
+    if (!callerId) missing.push("CallerId");
+    if (!firstName) missing.push("first_name");
+    if (!lastName) missing.push("last_name");
+    if (!email) missing.push("email");
+    if (!inboundZip) missing.push("InboundZipCode");
+    if (!leadId) missing.push("lead_id");
+
     if (missing.length) {
       return res.status(400).json({
         success: false,
@@ -546,31 +576,32 @@ app.post("/api/post25", async (req, res) => {
       });
     }
 
-    const callerId = String(body.caller_id).trim();
     if (!/^\+1\d{10}$/.test(callerId)) {
       return res.status(400).json({
         success: false,
         status: "error",
-        errors: ["Invalid caller_id. Expected +1XXXXXXXXXX"],
+        errors: ["Invalid CallerId. Expected +1XXXXXXXXXX"],
       });
     }
 
-    const zip = String(body.zip).trim();
-    if (!/^\d{5}$/.test(zip)) {
+    if (!/^\d{5}$/.test(inboundZip)) {
       return res.status(400).json({
         success: false,
         status: "error",
-        errors: ["Invalid zip. Expected 5-digit US ZIP code"],
+        errors: ["Invalid InboundZipCode. Expected 5-digit US ZIP code"],
       });
     }
 
     const payload = {
-      ping_id: String(body.ping_id).trim(),
+      ping_id: pingId,
+      CallerId: callerId,
+      InboundZipCode: inboundZip,
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      lead_id: leadId,
       caller_id: callerId,
-      first_name: String(body.first_name).trim(),
-      last_name: String(body.last_name).trim(),
-      email: String(body.email).trim(),
-      zip,
+      zip: inboundZip,
       trackdrive_number: TRACKDRIVE_NUMBER_25,
       traffic_source_id: TRAFFIC_SOURCE_ID_25,
     };

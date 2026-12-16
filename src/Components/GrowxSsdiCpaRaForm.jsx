@@ -4,11 +4,12 @@ const TRACKDRIVE_NUMBER = "+18444416101";
 const TRAFFIC_SOURCE_ID = "1000";
 
 const INITIAL_FORM = {
-  caller_id: "",
+  CallerId: "",
+  InboundZipCode: "",
   first_name: "",
   last_name: "",
   email: "",
-  zip: "",
+  lead_id: "",
 };
 
 function extractPingId(data) {
@@ -47,14 +48,14 @@ export default function GrowxSsdiCpaRaForm() {
     let input = e.target.value;
     if (!input.startsWith("+") && input.length > 0) input = "+" + input;
     const value = input.replace(/(?!^\+)\D/g, "").slice(0, 12);
-    setFormData((prev) => ({ ...prev, caller_id: value }));
+    setFormData((prev) => ({ ...prev, CallerId: value }));
     setError(null);
     setSuccess(false);
   };
 
   const handleZipChange = (e) => {
     const value = e.target.value.replace(/\D/g, "").slice(0, 5);
-    setFormData((prev) => ({ ...prev, zip: value }));
+    setFormData((prev) => ({ ...prev, InboundZipCode: value }));
     setError(null);
     setSuccess(false);
   };
@@ -73,14 +74,15 @@ export default function GrowxSsdiCpaRaForm() {
     setForwardingNumber("");
 
     const payload = {
-      caller_id: formData.caller_id.trim(),
+      CallerId: formData.CallerId.trim(),
+      InboundZipCode: formData.InboundZipCode.trim(),
       first_name: formData.first_name.trim(),
       last_name: formData.last_name.trim(),
       email: formData.email.trim(),
-      zip: formData.zip.trim(),
+      lead_id: formData.lead_id.trim(),
     };
 
-    if (!isValidPhone(payload.caller_id)) {
+    if (!isValidPhone(payload.CallerId)) {
       setError("Please enter a valid US phone number in format: +1XXXXXXXXXX.");
       return;
     }
@@ -100,22 +102,31 @@ export default function GrowxSsdiCpaRaForm() {
       return;
     }
 
-    if (!/^\d{5}$/.test(payload.zip)) {
+    if (!/^\d{5}$/.test(payload.InboundZipCode)) {
       setError("Please enter a valid 5-digit ZIP code.");
+      return;
+    }
+
+    if (!payload.lead_id) {
+      setError("Trusted Form URL (lead_id) is required.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
+      // Trackdrive accepts snake_case; also send buyer-required aliases.
       const pingParams = new URLSearchParams({
         trackdrive_number: TRACKDRIVE_NUMBER,
         traffic_source_id: TRAFFIC_SOURCE_ID,
-        caller_id: payload.caller_id,
+        caller_id: payload.CallerId,
+        zip: payload.InboundZipCode,
+        CallerId: payload.CallerId,
+        InboundZipCode: payload.InboundZipCode,
         first_name: payload.first_name,
         last_name: payload.last_name,
         email: payload.email,
-        zip: payload.zip,
+        lead_id: payload.lead_id,
       });
 
       const pingResponse = await fetch(`/api/ping25?${pingParams.toString()}`);
@@ -133,12 +144,15 @@ export default function GrowxSsdiCpaRaForm() {
       const postBody = {
         trackdrive_number: TRACKDRIVE_NUMBER,
         traffic_source_id: TRAFFIC_SOURCE_ID,
-        caller_id: payload.caller_id,
         ping_id: pingId,
+        caller_id: payload.CallerId,
+        zip: payload.InboundZipCode,
+        CallerId: payload.CallerId,
+        InboundZipCode: payload.InboundZipCode,
         first_name: payload.first_name,
         last_name: payload.last_name,
         email: payload.email,
-        zip: payload.zip,
+        lead_id: payload.lead_id,
       };
 
       const postResponse = await fetch("/api/post25", {
@@ -244,12 +258,12 @@ export default function GrowxSsdiCpaRaForm() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Caller Number <span className="text-red-500">*</span>
+              CallerId <span className="text-red-500">*</span>
             </label>
             <input
               type="tel"
-              name="caller_id"
-              value={formData.caller_id}
+              name="CallerId"
+              value={formData.CallerId}
               onChange={handlePhoneChange}
               className={inputClass}
               placeholder="+17194451111"
@@ -275,16 +289,31 @@ export default function GrowxSsdiCpaRaForm() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              ZIP <span className="text-red-500">*</span>
+              InboundZipCode <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
-              name="zip"
-              value={formData.zip}
+              name="InboundZipCode"
+              value={formData.InboundZipCode}
               onChange={handleZipChange}
               maxLength={5}
               className={inputClass}
               placeholder="80301"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">
+              lead_id (Trusted Form URL) <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="lead_id"
+              value={formData.lead_id}
+              onChange={handleChange}
+              className={inputClass}
+              placeholder="https://cert.trustedform.com/..."
               required
             />
           </div>
