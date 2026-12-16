@@ -1,4 +1,4 @@
-// api/server.js (ESM) — Auto LN + SSDI CPA CS New ping/post + optional static serve
+// api/server.js (ESM) — Auto LN + SSDI CPA CS New + SSDI CPA RA ping/post + optional static serve
 import express from "express";
 import axios from "axios";
 import cors from "cors";
@@ -431,6 +431,163 @@ app.post("/api/post24", async (req, res) => {
     return res.status(upstream.status).json(upstream.data);
   } catch (err) {
     console.error("Post24 upstream error:", err.message || err);
+    if (axios.isCancel(err)) {
+      return res.status(504).json({ success: false, status: "timeout", errors: ["Upstream request timed out"] });
+    }
+    if (err.response) {
+      let errors;
+      if (typeof err.response.data?.errors === "object" && !Array.isArray(err.response.data?.errors)) {
+        errors = Object.entries(err.response.data.errors).map(([key, messages]) =>
+          Array.isArray(messages) ? `${key}: ${messages.join(", ")}` : `${key}: ${messages}`
+        );
+      } else {
+        errors = err.response.data?.errors || [`Upstream status ${err.response.status}`];
+      }
+      return res.status(err.response.status || 502).json({ success: false, status: "upstream_error", errors });
+    }
+    return res.status(500).json({ success: false, status: "error", errors: ["Server error: " + (err.message || "unknown")] });
+  }
+});
+
+// ------------ SSDI CPA RA (GrowxSsdiCpaRaForm) ping and post endpoints -------------
+const TRACKDRIVE_NUMBER_25 = "+18444416101";
+const TRAFFIC_SOURCE_ID_25 = "1000";
+
+// GET /api/ping25 — proxies check_for_ssdi_buyers ping (SSDI CPA RA)
+app.get("/api/ping25", async (req, res) => {
+  try {
+    if (!TRACKDRIVE_NUMBER_25 || !TRAFFIC_SOURCE_ID_25) {
+      console.error("Missing TRACKDRIVE_NUMBER_25 or TRAFFIC_SOURCE_ID_25");
+      return res.status(500).json({
+        success: false,
+        status: "error",
+        errors: ["Server misconfiguration"],
+      });
+    }
+
+    const { caller_id, first_name, last_name, email, zip } = req.query;
+
+    if (!caller_id || !/^\+1\d{10}$/.test(String(caller_id))) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid or missing caller_id. Expected +1XXXXXXXXXX"],
+      });
+    }
+
+    let apiUrl =
+      "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/ping/check_for_ssdi_buyers" +
+      `?trackdrive_number=${encodeURIComponent(TRACKDRIVE_NUMBER_25)}` +
+      `&traffic_source_id=${encodeURIComponent(TRAFFIC_SOURCE_ID_25)}` +
+      `&caller_id=${encodeURIComponent(caller_id)}`;
+
+    if (first_name) apiUrl += `&first_name=${encodeURIComponent(first_name)}`;
+    if (last_name) apiUrl += `&last_name=${encodeURIComponent(last_name)}`;
+    if (email) apiUrl += `&email=${encodeURIComponent(email)}`;
+    if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
+
+    console.log("Ping25 upstream URL:", apiUrl);
+    const upstream = await axiosWithTimeout(apiUrl, { method: "GET" }, 8000);
+    return res.status(upstream.status).json(upstream.data);
+  } catch (err) {
+    console.error("Ping25 upstream error:", err.message || err);
+
+    if (axios.isCancel(err)) {
+      return res.status(504).json({
+        success: false,
+        status: "timeout",
+        errors: ["Upstream request timed out"],
+      });
+    }
+
+    if (err.response) {
+      let errors;
+      if (typeof err.response.data?.errors === "object" && !Array.isArray(err.response.data?.errors)) {
+        errors = Object.entries(err.response.data.errors).map(([key, messages]) =>
+          Array.isArray(messages) ? `${key}: ${messages.join(", ")}` : `${key}: ${messages}`
+        );
+      } else {
+        errors = err.response.data?.errors || [`Upstream status ${err.response.status}`];
+      }
+      return res.status(err.response.status || 502).json({
+        success: false,
+        status: "upstream_error",
+        errors,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      status: "error",
+      errors: ["Server error: " + (err.message || "unknown")],
+    });
+  }
+});
+
+// POST /api/post25 — proxies check_for_ssdi_buyers post (SSDI CPA RA)
+app.post("/api/post25", async (req, res) => {
+  if (!TRACKDRIVE_NUMBER_25 || !TRAFFIC_SOURCE_ID_25) {
+    console.error("Missing TRACKDRIVE_NUMBER_25 or TRAFFIC_SOURCE_ID_25");
+    return res.status(500).json({ success: false, status: "error", errors: ["Server misconfiguration"] });
+  }
+
+  try {
+    const body = req.body || {};
+
+    const required = ["ping_id", "caller_id", "first_name", "last_name", "email", "zip"];
+    const missing = required.filter(
+      (k) => body[k] === undefined || body[k] === null || String(body[k]).trim() === ""
+    );
+    if (missing.length) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Missing required fields: " + missing.join(", ")],
+      });
+    }
+
+    const callerId = String(body.caller_id).trim();
+    if (!/^\+1\d{10}$/.test(callerId)) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid caller_id. Expected +1XXXXXXXXXX"],
+      });
+    }
+
+    const zip = String(body.zip).trim();
+    if (!/^\d{5}$/.test(zip)) {
+      return res.status(400).json({
+        success: false,
+        status: "error",
+        errors: ["Invalid zip. Expected 5-digit US ZIP code"],
+      });
+    }
+
+    const payload = {
+      ping_id: String(body.ping_id).trim(),
+      caller_id: callerId,
+      first_name: String(body.first_name).trim(),
+      last_name: String(body.last_name).trim(),
+      email: String(body.email).trim(),
+      zip,
+      trackdrive_number: TRACKDRIVE_NUMBER_25,
+      traffic_source_id: TRAFFIC_SOURCE_ID_25,
+    };
+
+    const apiUrl =
+      "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/post/check_for_ssdi_buyers";
+
+    console.log("Post25 upstream URL:", apiUrl);
+    const upstream = await axiosWithTimeout(
+      apiUrl,
+      { method: "POST", headers: { "Content-Type": "application/json" }, data: JSON.stringify(payload) },
+      10000
+    );
+
+    return res.status(upstream.status).json(upstream.data);
+  } catch (err) {
+    console.error("Post25 upstream error:", err.message || err);
     if (axios.isCancel(err)) {
       return res.status(504).json({ success: false, status: "timeout", errors: ["Upstream request timed out"] });
     }
