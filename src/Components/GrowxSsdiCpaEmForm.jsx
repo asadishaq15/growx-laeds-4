@@ -469,7 +469,7 @@ export default function GrowxSsdiCpaEmForm() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              IP Address <span className="text-red-500">*</span>
+              ip_address <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
