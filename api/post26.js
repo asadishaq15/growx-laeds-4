@@ -15,6 +15,7 @@ export default async function handler(req, res) {
       "state",
       "zip",
       "dob",
+      "ip_address",
       "trusted_form_cert_url",
     ];
     const missing = required.filter(
@@ -57,6 +58,7 @@ export default async function handler(req, res) {
       state: String(body.state).trim(),
       zip,
       dob: String(body.dob).trim(),
+      ip_address: String(body.ip_address).trim(),
       trusted_form_cert_url: String(body.trusted_form_cert_url).trim(),
       trackdrive_number: body.trackdrive_number || process.env.TRACKDRIVE_NUMBER_26 || "+18445113661",
       traffic_source_id: body.traffic_source_id || process.env.TRAFFIC_SOURCE_ID_26 || "1000",

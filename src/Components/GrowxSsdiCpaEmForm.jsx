@@ -67,6 +67,7 @@ const INITIAL_FORM = {
   state: "",
   zip: "",
   dob: "",
+  ip_address: "",
   trusted_form_cert_url: "",
 };
 
@@ -141,6 +142,7 @@ export default function GrowxSsdiCpaEmForm() {
       state: formData.state.trim(),
       zip: formData.zip.trim(),
       dob: formData.dob.trim(),
+      ip_address: formData.ip_address.trim(),
       trusted_form_cert_url: formData.trusted_form_cert_url.trim(),
     };
 
@@ -194,6 +196,11 @@ export default function GrowxSsdiCpaEmForm() {
       return;
     }
 
+    if (!payload.ip_address) {
+      setError("IP Address is required.");
+      return;
+    }
+
     if (!payload.trusted_form_cert_url) {
       setError("Trusted Form URL is required.");
       return;
@@ -214,6 +221,7 @@ export default function GrowxSsdiCpaEmForm() {
         state: payload.state,
         zip: payload.zip,
         dob: payload.dob,
+        ip_address: payload.ip_address,
         trusted_form_cert_url: payload.trusted_form_cert_url,
       });
 
@@ -242,6 +250,7 @@ export default function GrowxSsdiCpaEmForm() {
         state: payload.state,
         zip: payload.zip,
         dob: payload.dob,
+        ip_address: payload.ip_address,
         trusted_form_cert_url: payload.trusted_form_cert_url,
       };
 
@@ -456,6 +465,22 @@ export default function GrowxSsdiCpaEmForm() {
               className={inputClass}
               required
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-gray-700 mb-2">
+              IP Address <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="ip_address"
+              value={formData.ip_address}
+              onChange={handleChange}
+              className={inputClass}
+              placeholder="103.131.212.217"
+              required
+            />
+            <p className="mt-2 text-xs text-gray-500">The IP address where the form was filled out.</p>
           </div>
 
           <div>

@@ -14,6 +14,7 @@ export default async function handler(req, res) {
       state,
       zip,
       dob,
+      ip_address,
       trusted_form_cert_url,
     } = req.query;
 
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
     if (state) apiUrl += `&state=${encodeURIComponent(state)}`;
     if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
     if (dob) apiUrl += `&dob=${encodeURIComponent(dob)}`;
+    if (ip_address) apiUrl += `&ip_address=${encodeURIComponent(ip_address)}`;
     if (trusted_form_cert_url) {
       apiUrl += `&trusted_form_cert_url=${encodeURIComponent(trusted_form_cert_url)}`;
     }

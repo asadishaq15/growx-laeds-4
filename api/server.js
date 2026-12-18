@@ -663,6 +663,7 @@ app.get("/api/ping26", async (req, res) => {
       state,
       zip,
       dob,
+      ip_address,
       trusted_form_cert_url,
     } = req.query;
 
@@ -688,6 +689,7 @@ app.get("/api/ping26", async (req, res) => {
     if (state) apiUrl += `&state=${encodeURIComponent(state)}`;
     if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
     if (dob) apiUrl += `&dob=${encodeURIComponent(dob)}`;
+    if (ip_address) apiUrl += `&ip_address=${encodeURIComponent(ip_address)}`;
     if (trusted_form_cert_url) {
       apiUrl += `&trusted_form_cert_url=${encodeURIComponent(trusted_form_cert_url)}`;
     }
@@ -751,6 +753,7 @@ app.post("/api/post26", async (req, res) => {
       "state",
       "zip",
       "dob",
+      "ip_address",
       "trusted_form_cert_url",
     ];
     const missing = required.filter(
@@ -793,6 +796,7 @@ app.post("/api/post26", async (req, res) => {
       state: String(body.state).trim(),
       zip,
       dob: String(body.dob).trim(),
+      ip_address: String(body.ip_address).trim(),
       trusted_form_cert_url: String(body.trusted_form_cert_url).trim(),
       trackdrive_number: TRACKDRIVE_NUMBER_26,
       traffic_source_id: TRAFFIC_SOURCE_ID_26,
