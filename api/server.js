@@ -659,7 +659,6 @@ app.get("/api/ping26", async (req, res) => {
       last_name,
       email,
       address,
-      address2,
       city,
       state,
       zip,
@@ -685,7 +684,6 @@ app.get("/api/ping26", async (req, res) => {
     if (last_name) apiUrl += `&last_name=${encodeURIComponent(last_name)}`;
     if (email) apiUrl += `&email=${encodeURIComponent(email)}`;
     if (address) apiUrl += `&address=${encodeURIComponent(address)}`;
-    if (address2) apiUrl += `&address2=${encodeURIComponent(address2)}`;
     if (city) apiUrl += `&city=${encodeURIComponent(city)}`;
     if (state) apiUrl += `&state=${encodeURIComponent(state)}`;
     if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;
@@ -799,10 +797,6 @@ app.post("/api/post26", async (req, res) => {
       trackdrive_number: TRACKDRIVE_NUMBER_26,
       traffic_source_id: TRAFFIC_SOURCE_ID_26,
     };
-
-    if (body.address2 && String(body.address2).trim()) {
-      payload.address2 = String(body.address2).trim();
-    }
 
     const apiUrl =
       "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/post/48de1aa9c2e822b7d42319c6545c1d70";

@@ -10,7 +10,6 @@ export default async function handler(req, res) {
       last_name,
       email,
       address,
-      address2,
       city,
       state,
       zip,
@@ -48,7 +47,6 @@ export default async function handler(req, res) {
     if (last_name) apiUrl += `&last_name=${encodeURIComponent(last_name)}`;
     if (email) apiUrl += `&email=${encodeURIComponent(email)}`;
     if (address) apiUrl += `&address=${encodeURIComponent(address)}`;
-    if (address2) apiUrl += `&address2=${encodeURIComponent(address2)}`;
     if (city) apiUrl += `&city=${encodeURIComponent(city)}`;
     if (state) apiUrl += `&state=${encodeURIComponent(state)}`;
     if (zip) apiUrl += `&zip=${encodeURIComponent(zip)}`;

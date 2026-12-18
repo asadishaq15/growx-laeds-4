@@ -62,10 +62,6 @@ export default async function handler(req, res) {
       traffic_source_id: body.traffic_source_id || process.env.TRAFFIC_SOURCE_ID_26 || "1000",
     };
 
-    if (body.address2 && String(body.address2).trim()) {
-      payload.address2 = String(body.address2).trim();
-    }
-
     const apiUrl =
       "https://growxmarketingservices.trackdrive.com/api/v1/inbound_webhooks/post/48de1aa9c2e822b7d42319c6545c1d70";
 

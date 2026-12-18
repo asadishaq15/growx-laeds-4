@@ -63,7 +63,6 @@ const INITIAL_FORM = {
   last_name: "",
   email: "",
   address: "",
-  address2: "",
   city: "",
   state: "",
   zip: "",
@@ -138,7 +137,6 @@ export default function GrowxSsdiCpaEmForm() {
       last_name: formData.last_name.trim(),
       email: formData.email.trim(),
       address: formData.address.trim(),
-      address2: formData.address2.trim(),
       city: formData.city.trim(),
       state: formData.state.trim(),
       zip: formData.zip.trim(),
@@ -218,7 +216,6 @@ export default function GrowxSsdiCpaEmForm() {
         dob: payload.dob,
         trusted_form_cert_url: payload.trusted_form_cert_url,
       });
-      if (payload.address2) pingParams.set("address2", payload.address2);
 
       const pingResponse = await fetch(`/api/ping26?${pingParams.toString()}`);
       const pingData = await pingResponse.json();
@@ -247,7 +244,6 @@ export default function GrowxSsdiCpaEmForm() {
         dob: payload.dob,
         trusted_form_cert_url: payload.trusted_form_cert_url,
       };
-      if (payload.address2) postBody.address2 = payload.address2;
 
       const postResponse = await fetch("/api/post26", {
         method: "POST",
@@ -393,18 +389,6 @@ export default function GrowxSsdiCpaEmForm() {
               className={inputClass}
               placeholder="123 Fake Street"
               required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Address 2</label>
-            <input
-              type="text"
-              name="address2"
-              value={formData.address2}
-              onChange={handleChange}
-              className={inputClass}
-              placeholder="Apt, suite, etc."
             />
           </div>
 
