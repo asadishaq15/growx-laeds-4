@@ -4,6 +4,7 @@ import './index.css';
 import GrowxAutoLnForm from './Components/GrowxAutoLnForm';
 import GrowxSsdiCpaBreCallTransfersForm from './Components/GrowxSsdiCpaBreCallTransfersForm';
 import GrowxSsdiCpaCsNewForm from './Components/GrowxSsdiCpaCsNewForm';
+import GrowxSsdiCpaEmForm from './Components/GrowxSsdiCpaEmForm';
 import GrowxSsdiCpaRaForm from './Components/GrowxSsdiCpaRaForm';
 import GrowxSsdiCplPyRtbForm from './Components/GrowxSsdiCplPyRtbForm';
 
@@ -16,6 +17,7 @@ function App() {
         <Route path="/ssdi-cpl-py-rtb" element={<GrowxSsdiCplPyRtbForm />} />
         <Route path="/ssdi-cpa-bre" element={<GrowxSsdiCpaBreCallTransfersForm />} />
         <Route path="/ssdi-cpa-ra" element={<GrowxSsdiCpaRaForm />} />
+        <Route path="/ssdi-cpa-em" element={<GrowxSsdiCpaEmForm />} />
       </Routes>
     </Router>
   );
